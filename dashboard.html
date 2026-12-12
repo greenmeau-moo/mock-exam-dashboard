@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國中教育會考模擬試題｜分數與等第追蹤 Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF9F5',
+            sage: {
+              50: '#F3F7F4',
+              100: '#E3EDE6',
+              200: '#C6DBC9',
+              500: '#6B8E73',
+              600: '#4F775A',
+              700: '#3D5E46',
+              800: '#2E4735',
+            },
+            apricot: {
+              50: '#FDF6F0',
+              100: '#FAE8D9',
+              500: '#E08E55',
+              600: '#C9753C',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #2B342E;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(79, 119, 90, 0.07), 0 1px 4px -1px rgba(43, 52, 46, 0.04);
+    }
+    /* Custom scrollbar for tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F7F4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C6DBC9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6B8E73;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sage-200/70 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Leaf / Analytics SVG Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-sage-800 tracking-tight">國中教育會考模擬試題｜分數統計儀表板</h1>
+          <p class="text-xs sm:text-sm text-slate-500">社會（地理／歷史／公民）・國文・自然 歷次模考追蹤與強弱診斷</p>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="copyTableForSheets()" class="px-3.5 py-2 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          複製表格（貼至 Sheets）
+        </button>
+        <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-medium shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          匯出 CSV
+        </button>
+        <button onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer" title="恢復為原始貼上的成績資料">
+          重設資料
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-sage-800 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+      <svg class="w-5 h-5 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span id="toast-msg">操作已完成</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- Top KPI Cards Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-section">
+      <!-- Dynamically populated by JS -->
+    </section>
+
+    <!-- Subject Filter Tabs & Quick Tip -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-sage-200/70 card-shadow">
+      <div class="flex flex-wrap gap-1.5" role="tablist">
+        <button onclick="switchTab('all')" id="tab-all" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-sage-600 text-white shadow-sm">
+          總覽儀表板
+        </button>
+        <button onclick="switchTab('social')" id="tab-social" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer text-slate-600 hover:bg-sage-50">
+          社會科（地理／歷史／公民）
+        </button>
+        <button onclick="switchTab('chinese')" id="tab-chinese" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer text-slate-600 hover:bg-sage-50">
+          國文科（16回）
+        </button>
+        <button onclick="switchTab('science')" id="tab-science" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer text-slate-600 hover:bg-sage-50">
+          自然科（追分12回）
+        </button>
+      </div>
+      <div class="px-3 py-1 text-xs text-slate-500 flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-apricot-500 animate-pulse"></span>
+        點擊下方表格任一列即可直接輸入或修改分數（自動儲存）
+      </div>
+    </section>
+
+    <!-- Charts & Diagnostic Row (Shown in Overview & relevant tabs) -->
+    <section id="charts-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Accuracy Trend Line Chart (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/70 card-shadow flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-sage-800">各科答對率走勢圖（%）</h2>
+            <p class="text-xs text-slate-500">對比社會合計、地理、歷史、公民、國文與自然答對率變化（80% 以上為衝刺 A 級參考線）</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 text-xs font-medium self-start">
+            已登錄回次趨勢
+          </span>
+        </div>
+        <div class="relative w-full h-64 sm:h-72 flex-1">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: Social Sub-subjects Grouped Bar Chart (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/70 card-shadow flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-sage-800">社會三科答對題數對比（滿分 18 題）</h2>
+            <p class="text-xs text-slate-500">觀察地理、歷史、公民單科波動與達標情況</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-apricot-50 text-apricot-600 text-xs font-medium self-start">
+            單科精熟參考：15 題
+          </span>
+        </div>
+        <div class="relative w-full h-64 sm:h-72 flex-1">
+          <canvas id="socialBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagnostic & Grade Distribution Row -->
+    <section id="diagnostic-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Strength & Weakness Smart Analysis (8 cols) -->
+      <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/70 card-shadow">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 rounded-xl bg-apricot-100 text-apricot-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-sage-800">即時強弱科與衝刺 A 級診斷</h2>
+            <p class="text-xs text-slate-500">依據目前登錄分數自動分析優勢科目、波動項目與複習優先順序</p>
+          </div>
+        </div>
+        <div id="diagnostic-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Grade Distribution Pill Summary (4 cols) -->
+      <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/70 card-shadow flex flex-col justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-sage-800 mb-1">已登錄等第分布統計</h2>
+          <p class="text-xs text-slate-500 mb-4">涵蓋社會分科、國文與自然所有已登錄成績</p>
+          <div id="grade-distribution" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+          <span>目標建議：將 B++ 推進至 A</span>
+          <span id="total-graded-count" class="font-semibold text-sage-700">共 0 筆等第</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Tables Section -->
+    <section class="space-y-6">
+
+      <!-- 1. Social Studies Table -->
+      <div id="panel-social" class="bg-white rounded-3xl border border-sage-200/70 card-shadow overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-sage-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sage-50/40">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-sage-600 text-white text-xs font-semibold">社會科</span>
+              <h3 class="text-base sm:text-lg font-bold text-sage-800">歷次模擬考成績表（第 1～16 回）</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">地理、歷史、公民各 18 題（合計 54 題），三科皆填寫後自動計算「合計答對／總題數」百分比</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="filter-social-filled" onchange="renderTables()" class="rounded text-sage-600 focus:ring-sage-500" />
+            僅顯示已填寫回次
+          </label>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-sage-50/80 text-sage-800 border-b border-sage-200/80 text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">冊別</th>
+                <th class="py-3.5 px-4 font-semibold">回數</th>
+                <th class="py-3.5 px-3 font-semibold text-center">地理</th>
+                <th class="py-3.5 px-3 font-semibold text-center">答對</th>
+                <th class="py-3.5 px-3 font-semibold text-center">歷史</th>
+                <th class="py-3.5 px-3 font-semibold text-center">O/T</th>
+                <th class="py-3.5 px-3 font-semibold text-center">公民</th>
+                <th class="py-3.5 px-3 font-semibold text-center">O/T</th>
+                <th class="py-3.5 px-4 font-semibold text-right">合計答對／總題數</th>
+                <th class="py-3.5 px-3 font-semibold text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-social" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Chinese & Science Side-by-Side or Stacked -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+        <!-- Chinese Table -->
+        <div id="panel-chinese" class="bg-white rounded-3xl border border-sage-200/70 card-shadow overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-sage-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-apricot-50/40">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-apricot-500 text-white text-xs font-semibold">國文科</span>
+                <h3 class="text-base sm:text-lg font-bold text-sage-800">歷次模擬考成績表（第 1～16 回）</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">標準答題數 42 題，自動計算答對率百分比</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="filter-chinese-filled" onchange="renderTables()" class="rounded text-sage-600 focus:ring-sage-500" />
+              僅顯示已填寫
+            </label>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-sage-50/80 text-sage-800 border-b border-sage-200/80 text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4 font-semibold">冊別</th>
+                  <th class="py-3.5 px-3 font-semibold">回數</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">答題數</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">答對</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">成績</th>
+                  <th class="py-3.5 px-4 font-semibold text-right">答對率</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-chinese" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Science Table -->
+        <div id="panel-science" class="bg-white rounded-3xl border border-sage-200/70 card-shadow overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-sage-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sage-50/50">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-teal-600 text-white text-xs font-semibold">自然科</span>
+                <h3 class="text-base sm:text-lg font-bold text-sage-800">追分模擬試題成績表（追分 1～12）</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">標準答題數 50 題，自動計算答對率百分比</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="filter-science-filled" onchange="renderTables()" class="rounded text-sage-600 focus:ring-sage-500" />
+              僅顯示已填寫
+            </label>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-sage-50/80 text-sage-800 border-b border-sage-200/80 text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4 font-semibold">冊別</th>
+                  <th class="py-3.5 px-3 font-semibold">回數</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">答題數</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">答對</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">成績</th>
+                  <th class="py-3.5 px-4 font-semibold text-right">答對率</th>
+                  <th class="py-3.5 px-3 font-semibold text-center">操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-science" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit Score Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-sage-200 transform transition-all">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <span id="modal-badge" class="px-2.5 py-0.5 rounded-lg bg-sage-600 text-white text-xs font-semibold">科目</span>
+          <h3 id="modal-title" class="text-lg font-bold text-sage-800 mt-1">編輯回次成績</h3>
+        </div>
+        <button onclick="closeEditModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editForm" onsubmit="saveModalData(event)" class="mt-4 space-y-4">
+        <div id="modal-fields" class="space-y-4">
+          <!-- Dynamic Form Inputs -->
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="clearCurrentRound()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+            清空本回成績
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">
+              取消
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              儲存並更新圖表
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal (Custom UI, no confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-sage-200">
+      <h3 class="text-lg font-bold text-sage-800">確認重設為原始資料？</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        這將會清除你在網頁上自行新增或修改的成績，並還原成你一開始貼上的社會（第1~4回）、國文（第1回）、自然（追分1~3）原始數據。
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium cursor-pointer">
+          取消
+        </button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm cursor-pointer">
+          確認重設
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DEFAULT EXACT DATA FROM USER
+    // ==========================================
+    const DEFAULT_DATA = {
+      social: [
+        { book: 'B1~2', round: '第1回', geoGrade: 'B+', geoScore: 12, hisGrade: 'B', hisScore: 8, civGrade: 'B++', civScore: 14 },
+        { book: 'B1~2', round: '第2回', geoGrade: 'B', geoScore: 10, hisGrade: 'B', hisScore: 10, civGrade: 'B', civScore: 9 },
+        { book: 'B1~2', round: '第3回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: 'B+', civScore: 13 },
+        { book: 'B3~4', round: '第4回', geoGrade: 'B+', geoScore: 11, hisGrade: 'A', hisScore: 16, civGrade: 'B', civScore: 10 },
+        { book: 'B3~4', round: '第5回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B3~4', round: '第6回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B5~6', round: '第7回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~2', round: '第8回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~2', round: '第9回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~5', round: '第10回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~6', round: '第11回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~6', round: '第12回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~6', round: '第13回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~6', round: '第14回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~6', round: '第15回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+        { book: 'B1~6', round: '第16回', geoGrade: '', geoScore: null, hisGrade: '', hisScore: null, civGrade: '', civScore: null },
+      ],
+      chinese: [
+        { book: 'B1', round: '第1回', total: 42, correct: 33, grade: 'B++' },
+        { book: 'B2', round: '第2回', total: 42, correct: null, grade: '' },
+        { book: 'B1~2', round: '第3回', total: 42, correct: null, grade: '' },
+        { book: 'B3', round: '第4回', total: 42, correct: null, grade: '' },
+        { book: 'B1~3', round: '第5回', total: 42, correct: null, grade: '' },
+        { book: 'B4', round: '第6回', total: 42, correct: null, grade: '' },
+        { book: 'B3~4', round: '第7回', total: 42, correct: null, grade: '' },
+        { book: 'B1~4', round: '第8回', total: 42, correct: null, grade: '' },
+        { book: 'B1~5', round: '第9回', total: 42, correct: null, grade: '' },
+        { book: 'B5~6', round: '第10回', total: 42, correct: null, grade: '' },
+        { book: 'B1~6', round: '第11回', total: 42, correct: null, grade: '' },
+        { book: 'B1~6', round: '第12回', total: 42, correct: null, grade: '' },
+        { book: 'B1~6', round: '第13回', total: 42, correct: null, grade: '' },
+        { book: 'B1~6', round: '第14回', total: 42, correct: null, grade: '' },
+        { book: 'B1~6', round: '第15回', total: 42, correct: null, grade: '' },
+        { book: 'B1~6', round: '第16回', total: 42, correct: null, grade: '' },
+      ],
+      science: [
+        { book: 'B1', round: '追分1', total: 50, correct: 33, grade: 'B+' },
+        { book: 'B2', round: '追分2', total: 50, correct: 39, grade: 'B++' },
+        { book: 'B1~2', round: '追分3', total: 50, correct: 37, grade: 'B++' },
+        { book: 'B3', round: '追分4', total: 50, correct: null, grade: '' },
+        { book: 'B4', round: '追分5', total: 50, correct: null, grade: '' },
+        { book: 'B3~4', round: '追分6', total: 50, correct: null, grade: '' },
+        { book: 'B1~4', round: '追分7', total: 50, correct: null, grade: '' },
+        { book: 'B5', round: '追分8', total: 50, correct: null, grade: '' },
+        { book: 'B1~5', round: '追分9', total: 50, correct: null, grade: '' },
+        { book: 'B5~6', round: '追分10', total: 50, correct: null, grade: '' },
+        { book: 'B1~6', round: '追分11', total: 50, correct: null, grade: '' },
+        { book: 'B1~6', round: '追分12', total: 50, correct: null, grade: '' },
+      ],
+    };
+
+    const STORAGE_KEY = 'cap_mock_exam_dashboard_v1';
+    let appData = loadData();
+    let currentTab = 'all';
+    let editingTarget = null; // { subject: 'social'|'chinese'|'science', index: number }
+    let trendChartInstance = null;
+    let socialBarChartInstance = null;
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Failed to read localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error('Failed to save localStorage:', e);
+      }
+    }
+
+    // ==========================================
+    // 2. HELPER FUNCTIONS
+    // ==========================================
+    function getGradeBadgeHTML(grade) {
+      if (!grade) return '<span class="text-slate-300 text-xs">—</span>';
+      const styles = {
+        'A++': 'bg-emerald-700 text-white border-emerald-800',
+        'A+':  'bg-emerald-600 text-white border-emerald-700',
+        'A':   'bg-sage-600 text-white border-sage-700',
+        'B++': 'bg-apricot-100 text-apricot-600 border-apricot-500/40 font-bold',
+        'B+':  'bg-amber-50 text-amber-700 border-amber-300/70 font-semibold',
+        'B':   'bg-slate-100 text-slate-600 border-slate-200 font-medium',
+        'C':   'bg-rose-50 text-rose-600 border-rose-200 font-medium',
+      };
+      const cls = styles[grade] || 'bg-slate-100 text-slate-600 border-slate-200';
+      return `<span class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-0.5 rounded-lg text-xs border ${cls}">${grade}</span>`;
+    }
+
+    function calcSocialTotalRate(row) {
+      if (
+        row.geoScore !== null && row.geoScore !== '' &&
+        row.hisScore !== null && row.hisScore !== '' &&
+        row.civScore !== null && row.civScore !== ''
+      ) {
+        const sum = Number(row.geoScore) + Number(row.hisScore) + Number(row.civScore);
+        return {
+          sum,
+          pct: ((sum / 54) * 100).toFixed(2),
+          numPct: Number(((sum / 54) * 100).toFixed(2))
+        };
+      }
+      return null;
+    }
+
+    function calcRate(correct, total) {
+      if (correct !== null && correct !== '' && total > 0) {
+        return {
+          pct: ((Number(correct) / Number(total)) * 100).toFixed(2),
+          numPct: Number(((Number(correct) / Number(total)) * 100).toFixed(2))
+        };
+      }
+      return null;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // ==========================================
+    // 3. RENDER KPI CARDS
+    // ==========================================
+    function renderKPIs() {
+      // Calculate completed rounds & average rates
+      const socialFullRounds = appData.social.filter(r => calcSocialTotalRate(r) !== null);
+      const socialAnyRounds = appData.social.filter(r => r.geoScore !== null || r.hisScore !== null || r.civScore !== null);
+      const chineseCompleted = appData.chinese.filter(r => calcRate(r.correct, r.total) !== null);
+      const scienceCompleted = appData.science.filter(r => calcRate(r.correct, r.total) !== null);
+
+      const allRates = [
+        ...socialFullRounds.map(r => calcSocialTotalRate(r).numPct),
+        ...chineseCompleted.map(r => calcRate(r.correct, r.total).numPct),
+        ...scienceCompleted.map(r => calcRate(r.correct, r.total).numPct),
+      ];
+
+      const avgAccuracy = allRates.length > 0
+        ? (allRates.reduce((a, b) => a + b, 0) / allRates.length).toFixed(2)
+        : '0.00';
+
+      // Highest single performance
+      let bestLabel = '尚無資料';
+      let bestSub = '請登錄成績';
+      let bestPct = -1;
+
+      appData.social.forEach(r => {
+        if (r.geoScore !== null) {
+          const p = (r.geoScore / 18) * 100;
+          if (p > bestPct) { bestPct = p; bestLabel = `地理 ${r.geoScore}/18 (${r.geoGrade || '-'})`; bestSub = `社會${r.round} (${p.toFixed(1)}%)`; }
+        }
+        if (r.hisScore !== null) {
+          const p = (r.hisScore / 18) * 100;
+          if (p > bestPct) { bestPct = p; bestLabel = `歷史 ${r.hisScore}/18 (${r.hisGrade || '-'})`; bestSub = `社會${r.round} (${p.toFixed(1)}%)`; }
+        }
+        if (r.civScore !== null) {
+          const p = (r.civScore / 18) * 100;
+          if (p > bestPct) { bestPct = p; bestLabel = `公民 ${r.civScore}/18 (${r.civGrade || '-'})`; bestSub = `社會${r.round} (${p.toFixed(1)}%)`; }
+        }
+      });
+      chineseCompleted.forEach(r => {
+        const p = (r.correct / r.total) * 100;
+        if (p > bestPct) { bestPct = p; bestLabel = `國文 ${r.correct}/${r.total} (${r.grade || '-'})`; bestSub = `${r.round} (${p.toFixed(2)}%)`; }
+      });
+      scienceCompleted.forEach(r => {
+        const p = (r.correct / r.total) * 100;
+        if (p > bestPct) { bestPct = p; bestLabel = `自然 ${r.correct}/${r.total} (${r.grade || '-'})`; bestSub = `${r.round} (${p.toFixed(2)}%)`; }
+      });
+
+      const kpiHTML = `
+        <!-- KPI 1: Overall Avg Accuracy -->
+        <div class="bg-white rounded-3xl p-5 border border-sage-200/70 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">三科整體平均答對率</span>
+            <span class="w-8 h-8 rounded-xl bg-sage-50 text-sage-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-2">
+            <div class="text-2xl sm:text-3xl font-bold text-sage-800">${avgAccuracy}%</div>
+            <p class="text-xs text-slate-500 mt-1">統計自 ${allRates.length} 份完整答題紀錄</p>
+          </div>
+          <div class="w-full bg-sage-100 rounded-full h-1.5 overflow-hidden">
+            <div class="bg-sage-600 h-1.5 rounded-full transition-all duration-500" style="width: ${Math.min(100, Number(avgAccuracy))}%"></div>
+          </div>
+        </div>
+
+        <!-- KPI 2: Highest Single Performance -->
+        <div class="bg-white rounded-3xl p-5 border border-sage-200/70 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">最高單科紀錄</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-2">
+            <div class="text-xl sm:text-2xl font-bold text-emerald-700">${bestLabel}</div>
+            <p class="text-xs text-slate-500 mt-1">${bestSub}</p>
+          </div>
+          <div class="text-xs font-medium text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-lg inline-block self-start">
+            已達精熟 A 級標竿表現
+          </div>
+        </div>
+
+        <!-- KPI 3: Completed Rounds Progress -->
+        <div class="bg-white rounded-3xl p-5 border border-sage-200/70 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">模考回次完成進度</span>
+            <span class="text-xs font-bold text-sage-700">總計 ${socialAnyRounds.length + chineseCompleted.length + scienceCompleted.length} / 44 回</span>
+          </div>
+          <div class="space-y-2 my-1">
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-slate-600">社會科</span>
+                <span class="font-semibold text-sage-700">${socialAnyRounds.length} / 16</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5">
+                <div class="bg-sage-600 h-1.5 rounded-full" style="width: ${(socialAnyRounds.length / 16) * 100}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-slate-600">國文科</span>
+                <span class="font-semibold text-apricot-600">${chineseCompleted.length} / 16</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5">
+                <div class="bg-apricot-500 h-1.5 rounded-full" style="width: ${(chineseCompleted.length / 16) * 100}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-slate-600">自然科（追分）</span>
+                <span class="font-semibold text-teal-700">${scienceCompleted.length} / 12</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5">
+                <div class="bg-teal-600 h-1.5 rounded-full" style="width: ${(scienceCompleted.length / 12) * 100}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 4: B++ Sprint Insight -->
+        <div class="bg-gradient-to-br from-sage-700 to-sage-800 text-white rounded-3xl p-5 card-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-sage-200 uppercase tracking-wider">衝刺 A 級關鍵提示</span>
+            <span class="px-2 py-0.5 rounded-full bg-apricot-500 text-white text-[11px] font-bold">B++ 臨界區</span>
+          </div>
+          <div class="my-2">
+            <div class="text-base sm:text-lg font-bold leading-snug">國文 78.57%・自然 78.00%</div>
+            <p class="text-xs text-sage-100 mt-1.5 leading-relaxed">
+              兩科皆已站穩 <span class="font-bold text-amber-200">B++</span>，單回僅需再減少 4～5 題失誤即可跨越精熟 A 門檻。
+            </p>
+          </div>
+          <button onclick="switchTab('chinese')" class="text-xs text-amber-200 hover:text-white font-medium flex items-center gap-1 cursor-pointer self-start">
+            檢視待填回次 →
+          </button>
+        </div>
+      `;
+      document.getElementById('kpi-section').innerHTML = kpiHTML;
+    }
+
+    // ==========================================
+    // 4. RENDER CHARTS (Chart.js)
+    // ==========================================
+    function renderCharts() {
+      // Prepare labels across rounds 1..maxFilled
+      const labels = ['第1回 / 追分1', '第2回 / 追分2', '第3回 / 追分3', '第4回'];
+      // Check if user added data beyond round 4
+      let maxRound = 4;
+      appData.social.forEach((r, idx) => {
+        if ((r.geoScore !== null || r.hisScore !== null || r.civScore !== null) && idx + 1 > maxRound) maxRound = idx + 1;
+      });
+      appData.chinese.forEach((r, idx) => {
+        if (r.correct !== null && idx + 1 > maxRound) maxRound = idx + 1;
+      });
+      appData.science.forEach((r, idx) => {
+        if (r.correct !== null && idx + 1 > maxRound) maxRound = idx + 1;
+      });
+
+      const dynamicLabels = [];
+      for (let i = 0; i < maxRound; i++) {
+        const sciLabel = i < appData.science.length ? ` / 追分${i + 1}` : '';
+        dynamicLabels.push(`第${i + 1}回${sciLabel}`);
+      }
+
+      const socialTotalSeries = [];
+      const geoSeries = [];
+      const hisSeries = [];
+      const civSeries = [];
+      const chiSeries = [];
+      const sciSeries = [];
+
+      for (let i = 0; i < maxRound; i++) {
+        const s = appData.social[i];
+        if (s) {
+          const tot = calcSocialTotalRate(s);
+          socialTotalSeries.push(tot ? tot.numPct : null);
+          geoSeries.push(s.geoScore !== null ? Number(((s.geoScore / 18) * 100).toFixed(2)) : null);
+          hisSeries.push(s.hisScore !== null ? Number(((s.hisScore / 18) * 100).toFixed(2)) : null);
+          civSeries.push(s.civScore !== null ? Number(((s.civScore / 18) * 100).toFixed(2)) : null);
+        } else {
+          socialTotalSeries.push(null); geoSeries.push(null); hisSeries.push(null); civSeries.push(null);
+        }
+
+        const c = appData.chinese[i];
+        chiSeries.push(c && c.correct !== null ? Number(((c.correct / c.total) * 100).toFixed(2)) : null);
+
+        const sc = appData.science[i];
+        sciSeries.push(sc && sc.correct !== null ? Number(((sc.correct / sc.total) * 100).toFixed(2)) : null);
+      }
+
+      // 4A. Trend Line Chart
+      const ctxTrend = document.getElementById('trendChart').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      trendChartInstance = new Chart(ctxTrend, {
+        type: 'line',
+        data: {
+          labels: dynamicLabels,
+          datasets: [
+            {
+              label: '社會合計答對率 (%)',
+              data: socialTotalSeries,
+              borderColor: '#4F775A',
+              backgroundColor: '#4F775A',
+              borderWidth: 3,
+              tension: 0.25,
+              pointRadius: 5,
+              spanGaps: true,
+            },
+            {
+              label: '國文答對率 (%)',
+              data: chiSeries,
+              borderColor: '#E08E55',
+              backgroundColor: '#E08E55',
+              borderWidth: 3,
+              tension: 0.25,
+              pointRadius: 5,
+              spanGaps: true,
+            },
+            {
+              label: '自然答對率 (%)',
+              data: sciSeries,
+              borderColor: '#0D9488',
+              backgroundColor: '#0D9488',
+              borderWidth: 3,
+              tension: 0.25,
+              pointRadius: 5,
+              spanGaps: true,
+            },
+            {
+              label: '歷史單科 (%)',
+              data: hisSeries,
+              borderColor: '#8B5CF6',
+              backgroundColor: '#8B5CF6',
+              borderWidth: 1.8,
+              borderDash: [4, 4],
+              tension: 0.25,
+              pointRadius: 4,
+              spanGaps: true,
+            },
+            {
+              label: '公民單科 (%)',
+              data: civSeries,
+              borderColor: '#3B82F6',
+              backgroundColor: '#3B82F6',
+              borderWidth: 1.8,
+              borderDash: [4, 4],
+              tension: 0.25,
+              pointRadius: 4,
+              spanGaps: true,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                font: { family: '"Noto Sans TC", sans-serif', size: 11 },
+              },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(46, 71, 53, 0.95)',
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y + '%' : '未填寫'}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 35,
+              max: 100,
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                callback: (val) => val + '%',
+                font: { size: 11 }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      // 4B. Social Sub-subject Grouped Bar Chart
+      const socialFilledIndices = [];
+      appData.social.forEach((r, idx) => {
+        if (r.geoScore !== null || r.hisScore !== null || r.civScore !== null) {
+          socialFilledIndices.push(idx);
+        }
+      });
+
+      const barLabels = socialFilledIndices.map(i => `${appData.social[i].round} (${appData.social[i].book})`);
+      const geoData = socialFilledIndices.map(i => appData.social[i].geoScore);
+      const hisData = socialFilledIndices.map(i => appData.social[i].hisScore);
+      const civData = socialFilledIndices.map(i => appData.social[i].civScore);
+
+      const ctxBar = document.getElementById('socialBarChart').getContext('2d');
+      if (socialBarChartInstance) socialBarChartInstance.destroy();
+
+      socialBarChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: barLabels,
+          datasets: [
+            {
+              label: '地理 (滿分18)',
+              data: geoData,
+              backgroundColor: '#6B8E73',
+              borderRadius: 6,
+            },
+            {
+              label: '歷史 (滿分18)',
+              data: hisData,
+              backgroundColor: '#E08E55',
+              borderRadius: 6,
+            },
+            {
+              label: '公民 (滿分18)',
+              data: civData,
+              backgroundColor: '#5B8FB9',
+              borderRadius: 6,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                font: { family: '"Noto Sans TC", sans-serif', size: 11 },
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(46, 71, 53, 0.95)',
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y + ' / 18 題' : '未考'}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 18,
+              ticks: { stepSize: 3, font: { size: 11 } },
+              grid: { color: '#F1F5F9' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // 5. RENDER DIAGNOSTIC & GRADE DISTRIBUTION
+    // ==========================================
+    function renderDiagnostics() {
+      // Collect all grades
+      const gradeCounts = { 'A++': 0, 'A+': 0, 'A': 0, 'B++': 0, 'B+': 0, 'B': 0, 'C': 0 };
+      let totalGraded = 0;
+
+      appData.social.forEach(r => {
+        [r.geoGrade, r.hisGrade, r.civGrade].forEach(g => {
+          if (g && gradeCounts.hasOwnProperty(g)) {
+            gradeCounts[g]++;
+            totalGraded++;
+          }
+        });
+      });
+      appData.chinese.forEach(r => {
+        if (r.grade && gradeCounts.hasOwnProperty(r.grade)) {
+          gradeCounts[r.grade]++;
+          totalGraded++;
+        }
+      });
+      appData.science.forEach(r => {
+        if (r.grade && gradeCounts.hasOwnProperty(r.grade)) {
+          gradeCounts[r.grade]++;
+          totalGraded++;
+        }
+      });
+
+      document.getElementById('total-graded-count').textContent = `共 ${totalGraded} 筆等第`;
+
+      const distContainer = document.getElementById('grade-distribution');
+      const barColors = {
+        'A++': 'bg-emerald-700',
+        'A+': 'bg-emerald-600',
+        'A': 'bg-sage-600',
+        'B++': 'bg-apricot-500',
+        'B+': 'bg-amber-400',
+        'B': 'bg-slate-400',
+        'C': 'bg-rose-400',
+      };
+
+      distContainer.innerHTML = Object.keys(gradeCounts).map(g => {
+        const count = gradeCounts[g];
+        const pct = totalGraded > 0 ? Math.round((count / totalGraded) * 100) : 0;
+        return `
+          <div class="flex items-center gap-3">
+            <div class="w-12 shrink-0">${getGradeBadgeHTML(g)}</div>
+            <div class="flex-1 bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div class="${barColors[g]} h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <div class="w-14 text-right text-xs font-semibold text-slate-600">${count} 次 (${pct}%)</div>
+          </div>
+        `;
+      }).join('');
+
+      // Diagnostic Cards
+      const diagCardsHTML = `
+        <div class="p-4 rounded-2xl bg-sage-50/80 border border-sage-200/80 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-sage-600 text-white text-[11px] font-bold mb-2">優勢突破亮點</span>
+            <h3 class="text-sm font-bold text-sage-800">歷史第 4 回衝上 16/18 (A)</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              歷史在 B3~4 範圍大幅躍升至 <strong>88.89%</strong>，帶動社會整體答對率從 53.70% 推進至 <strong>68.52%</strong>。建議回頭複習 B1~2 歷史（第1、2回僅 8~10 題）補齊早期單元。
+            </p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-sage-200/60 text-[11px] font-medium text-sage-700">
+            策略：鞏固 B3~4 優勢，回補 B1~2 弱點
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-apricot-50/70 border border-apricot-500/25 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-apricot-500 text-white text-[11px] font-bold mb-2">距離 A 級最近</span>
+            <h3 class="text-sm font-bold text-slate-800">國文與自然穩居 B++ 高標</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              國文第 1 回答對 <strong>33/42 (78.57%)</strong>、自然追分 2 達 <strong>39/50 (78.00%)</strong>，兩科皆已接近精熟門檻，只差臨門一腳即可轉為 A。
+            </p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-apricot-500/20 text-[11px] font-medium text-apricot-600">
+            策略：鎖定高頻錯題型，每回多搶 4~5 題
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-slate-600 text-white text-[11px] font-bold mb-2">穩定度觀察區</span>
+            <h3 class="text-sm font-bold text-slate-800">公民起伏較大・地理維持中段</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              公民在 <strong>14題(B++) → 9題(B) → 13題(B+) → 10題(B)</strong> 間震盪；地理則穩定在 10~12 題。若公民能穩定維持 13 題以上，社會科即可突破 75%。
+            </p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-200/70 text-[11px] font-medium text-slate-600">
+            策略：檢視公民法律／經濟單元題意判讀
+          </div>
+        </div>
+      `;
+      document.getElementById('diagnostic-cards').innerHTML = diagCardsHTML;
+    }
+
+    // ==========================================
+    // 6. RENDER DATA TABLES
+    // ==========================================
+    function renderTables() {
+      // 6A. Social Table
+      const onlySocialFilled = document.getElementById('filter-social-filled').checked;
+      const tbodySocial = document.getElementById('tbody-social');
+      tbodySocial.innerHTML = appData.social.map((row, idx) => {
+        const hasAny = row.geoScore !== null || row.hisScore !== null || row.civScore !== null || row.geoGrade || row.hisGrade || row.civGrade;
+        if (onlySocialFilled && !hasAny) return '';
+
+        const totalInfo = calcSocialTotalRate(row);
+        let totalDisplay = '<span class="text-slate-300 text-xs">—</span>';
+        if (totalInfo) {
+          totalDisplay = `<span class="font-bold text-sage-800">${totalInfo.pct}%</span> <span class="text-xs text-slate-400">(${totalInfo.sum}/54)</span>`;
+        } else if (hasAny) {
+          totalDisplay = `<span class="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">單科紀錄</span>`;
+        }
+
+        return `
+          <tr onclick="openEditModal('social', ${idx})" class="hover:bg-sage-50/70 transition cursor-pointer group ${hasAny ? '' : 'text-slate-400'}">
+            <td class="py-3 px-4 font-medium text-xs text-slate-500">${row.book}</td>
+            <td class="py-3 px-4 font-semibold text-slate-700">${row.round}</td>
+            <td class="py-3 px-3 text-center">${getGradeBadgeHTML(row.geoGrade)}</td>
+            <td class="py-3 px-3 text-center font-medium ${row.geoScore !== null ? 'text-slate-700' : 'text-slate-300'}">${row.geoScore !== null ? row.geoScore : '—'}</td>
+            <td class="py-3 px-3 text-center">${getGradeBadgeHTML(row.hisGrade)}</td>
+            <td class="py-3 px-3 text-center font-medium ${row.hisScore !== null ? 'text-slate-700' : 'text-slate-300'}">${row.hisScore !== null ? row.hisScore : '—'}</td>
+            <td class="py-3 px-3 text-center">${getGradeBadgeHTML(row.civGrade)}</td>
+            <td class="py-3 px-3 text-center font-medium ${row.civScore !== null ? 'text-slate-700' : 'text-slate-300'}">${row.civScore !== null ? row.civScore : '—'}</td>
+            <td class="py-3 px-4 text-right">${totalDisplay}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 group-hover:bg-sage-600 group-hover:text-white transition">
+                ${hasAny ? '編輯' : '+ 填入'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // 6B. Chinese Table
+      const onlyChineseFilled = document.getElementById('filter-chinese-filled').checked;
+      const tbodyChinese = document.getElementById('tbody-chinese');
+      tbodyChinese.innerHTML = appData.chinese.map((row, idx) => {
+        const hasData = row.correct !== null || row.grade;
+        if (onlyChineseFilled && !hasData) return '';
+
+        const rateInfo = calcRate(row.correct, row.total);
+        return `
+          <tr onclick="openEditModal('chinese', ${idx})" class="hover:bg-apricot-50/50 transition cursor-pointer group ${hasData ? '' : 'text-slate-400'}">
+            <td class="py-3 px-4 font-medium text-xs text-slate-500">${row.book}</td>
+            <td class="py-3 px-3 font-semibold text-slate-700">${row.round}</td>
+            <td class="py-3 px-3 text-center text-slate-500">${hasData ? row.total : '—'}</td>
+            <td class="py-3 px-3 text-center font-bold ${row.correct !== null ? 'text-slate-800' : 'text-slate-300'}">${row.correct !== null ? row.correct : '—'}</td>
+            <td class="py-3 px-3 text-center">${getGradeBadgeHTML(row.grade)}</td>
+            <td class="py-3 px-4 text-right font-bold ${rateInfo ? 'text-apricot-600' : 'text-slate-300'}">${rateInfo ? rateInfo.pct + '%' : '—'}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 group-hover:bg-apricot-500 group-hover:text-white transition">
+                ${hasData ? '編輯' : '+ 填入'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // 6C. Science Table
+      const onlyScienceFilled = document.getElementById('filter-science-filled').checked;
+      const tbodyScience = document.getElementById('tbody-science');
+      tbodyScience.innerHTML = appData.science.map((row, idx) => {
+        const hasData = row.correct !== null || row.grade;
+        if (onlyScienceFilled && !hasData) return '';
+
+        const rateInfo = calcRate(row.correct, row.total);
+        return `
+          <tr onclick="openEditModal('science', ${idx})" class="hover:bg-sage-50/70 transition cursor-pointer group ${hasData ? '' : 'text-slate-400'}">
+            <td class="py-3 px-4 font-medium text-xs text-slate-500">${row.book}</td>
+            <td class="py-3 px-3 font-semibold text-slate-700">${row.round}</td>
+            <td class="py-3 px-3 text-center text-slate-500">${hasData ? row.total : '—'}</td>
+            <td class="py-3 px-3 text-center font-bold ${row.correct !== null ? 'text-slate-800' : 'text-slate-300'}">${row.correct !== null ? row.correct : '—'}</td>
+            <td class="py-3 px-3 text-center">${getGradeBadgeHTML(row.grade)}</td>
+            <td class="py-3 px-4 text-right font-bold ${rateInfo ? 'text-teal-700' : 'text-slate-300'}">${rateInfo ? rateInfo.pct + '%' : '—'}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 group-hover:bg-teal-600 group-hover:text-white transition">
+                ${hasData ? '編輯' : '+ 填入'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 7. TAB FILTERING
+    // ==========================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-sage-600', 'text-white', 'shadow-sm', 'font-semibold');
+        btn.classList.add('text-slate-600', 'hover:bg-sage-50', 'font-medium');
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      activeBtn.classList.remove('text-slate-600', 'hover:bg-sage-50', 'font-medium');
+      activeBtn.classList.add('bg-sage-600', 'text-white', 'shadow-sm', 'font-semibold');
+
+      const panelSocial = document.getElementById('panel-social');
+      const panelChinese = document.getElementById('panel-chinese');
+      const panelScience = document.getElementById('panel-science');
+      const chartsSection = document.getElementById('charts-section');
+      const diagSection = document.getElementById('diagnostic-section');
+
+      if (tab === 'all') {
+        panelSocial.classList.remove('hidden');
+        panelChinese.classList.remove('hidden');
+        panelScience.classList.remove('hidden');
+        chartsSection.classList.remove('hidden');
+        diagSection.classList.remove('hidden');
+      } else if (tab === 'social') {
+        panelSocial.classList.remove('hidden');
+        panelChinese.classList.add('hidden');
+        panelScience.classList.add('hidden');
+        chartsSection.classList.remove('hidden');
+        diagSection.classList.add('hidden');
+      } else if (tab === 'chinese') {
+        panelSocial.classList.add('hidden');
+        panelChinese.classList.remove('hidden');
+        panelScience.classList.add('hidden');
+        chartsSection.classList.add('hidden');
+        diagSection.classList.add('hidden');
+      } else if (tab === 'science') {
+        panelSocial.classList.add('hidden');
+        panelChinese.classList.add('hidden');
+        panelScience.classList.remove('hidden');
+        chartsSection.classList.add('hidden');
+        diagSection.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // 8. INLINE MODAL EDITING
+    // ==========================================
+    function gradeOptionsHTML(selected) {
+      const grades = ['', 'A++', 'A+', 'A', 'B++', 'B+', 'B', 'C'];
+      return grades.map(g => `<option value="${g}" ${g === selected ? 'selected' : ''}>${g || '未選擇'}</option>`).join('');
+    }
+
+    function openEditModal(subject, index) {
+      editingTarget = { subject, index };
+      const modal = document.getElementById('editModal');
+      const badge = document.getElementById('modal-badge');
+      const title = document.getElementById('modal-title');
+      const fields = document.getElementById('modal-fields');
+
+      if (subject === 'social') {
+        const row = appData.social[index];
+        badge.textContent = '社會科（滿分各 18 題）';
+        badge.className = 'px-2.5 py-0.5 rounded-lg bg-sage-600 text-white text-xs font-semibold';
+        title.textContent = `${row.round}（範圍：${row.book}）`;
+        fields.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-2xl bg-sage-50/70 border border-sage-200/70 space-y-2">
+              <div class="font-bold text-xs text-sage-800">地理 (0~18題)</div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">答對題數</label>
+                <input type="number" id="inp-geoScore" min="0" max="18" value="${row.geoScore !== null ? row.geoScore : ''}" placeholder="例: 12" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sage-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">等第</label>
+                <select id="inp-geoGrade" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-sage-600">
+                  ${gradeOptionsHTML(row.geoGrade)}
+                </select>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-apricot-50/60 border border-apricot-500/20 space-y-2">
+              <div class="font-bold text-xs text-apricot-600">歷史 (0~18題)</div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">答對題數</label>
+                <input type="number" id="inp-hisScore" min="0" max="18" value="${row.hisScore !== null ? row.hisScore : ''}" placeholder="例: 16" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sage-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">等第</label>
+                <select id="inp-hisGrade" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-sage-600">
+                  ${gradeOptionsHTML(row.hisGrade)}
+                </select>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="font-bold text-xs text-slate-700">公民 (0~18題)</div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">答對題數</label>
+                <input type="number" id="inp-civScore" min="0" max="18" value="${row.civScore !== null ? row.civScore : ''}" placeholder="例: 14" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sage-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">等第</label>
+                <select id="inp-civGrade" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-sage-600">
+                  ${gradeOptionsHTML(row.civGrade)}
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const isChinese = subject === 'chinese';
+        const row = isChinese ? appData.chinese[index] : appData.science[index];
+        badge.textContent = isChinese ? '國文科' : '自然科';
+        badge.className = `px-2.5 py-0.5 rounded-lg ${isChinese ? 'bg-apricot-500' : 'bg-teal-600'} text-white text-xs font-semibold`;
+        title.textContent = `${row.round}（範圍：${row.book}）`;
+        fields.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">答題總數</label>
+              <input type="number" id="inp-total" min="1" max="100" value="${row.total}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sage-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">答對題數</label>
+              <input type="number" id="inp-correct" min="0" max="100" value="${row.correct !== null ? row.correct : ''}" placeholder="輸入答對數" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sage-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">成績等第</label>
+              <select id="inp-grade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-sage-600">
+                ${gradeOptionsHTML(row.grade)}
+              </select>
+            </div>
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingTarget = null;
+    }
+
+    function saveModalData(e) {
+      e.preventDefault();
+      if (!editingTarget) return;
+      const { subject, index } = editingTarget;
+
+      if (subject === 'social') {
+        const gScore = document.getElementById('inp-geoScore').value;
+        const hScore = document.getElementById('inp-hisScore').value;
+        const cScore = document.getElementById('inp-civScore').value;
+
+        appData.social[index].geoScore = gScore === '' ? null : Number(gScore);
+        appData.social[index].geoGrade = document.getElementById('inp-geoGrade').value;
+        appData.social[index].hisScore = hScore === '' ? null : Number(hScore);
+        appData.social[index].hisGrade = document.getElementById('inp-hisGrade').value;
+        appData.social[index].civScore = cScore === '' ? null : Number(cScore);
+        appData.social[index].civGrade = document.getElementById('inp-civGrade').value;
+      } else {
+        const targetArr = subject === 'chinese' ? appData.chinese : appData.science;
+        const corr = document.getElementById('inp-correct').value;
+        targetArr[index].total = Number(document.getElementById('inp-total').value) || (subject === 'chinese' ? 42 : 50);
+        targetArr[index].correct = corr === '' ? null : Number(corr);
+        targetArr[index].grade = document.getElementById('inp-grade').value;
+      }
+
+      saveData();
+      refreshAll();
+      closeEditModal();
+      showToast('成績已儲存並即時更新圖表！');
+    }
+
+    function clearCurrentRound() {
+      if (!editingTarget) return;
+      const { subject, index } = editingTarget;
+      if (subject === 'social') {
+        appData.social[index].geoScore = null;
+        appData.social[index].geoGrade = '';
+        appData.social[index].hisScore = null;
+        appData.social[index].hisGrade = '';
+        appData.social[index].civScore = null;
+        appData.social[index].civGrade = '';
+      } else {
+        const targetArr = subject === 'chinese' ? appData.chinese : appData.science;
+        targetArr[index].correct = null;
+        targetArr[index].grade = '';
+      }
+      saveData();
+      refreshAll();
+      closeEditModal();
+      showToast('已清空本回成績');
+    }
+
+    // ==========================================
+    // 9. EXPORT CSV / COPY TO SHEETS / RESET
+    // ==========================================
+    function buildTSVData() {
+      const lines = [];
+      lines.push(['冊別', '回數', '地理', '答對', '歷史', 'O/T', '公民', 'O/T', '合計答對／總題數'].join('\t'));
+      appData.social.forEach(r => {
+        const tot = calcSocialTotalRate(r);
+        lines.push([
+          r.book, r.round,
+          r.geoGrade || '', r.geoScore !== null ? r.geoScore : '',
+          r.hisGrade || '', r.hisScore !== null ? r.hisScore : '',
+          r.civGrade || '', r.civScore !== null ? r.civScore : '',
+          tot ? `${tot.pct}%` : ''
+        ].join('\t'));
+      });
+      lines.push('');
+      lines.push(['冊別', '國文回數', '答題數', '答對', '成績', '答對率'].join('\t'));
+      appData.chinese.forEach(r => {
+        const rate = calcRate(r.correct, r.total);
+        lines.push([
+          r.book, r.round,
+          r.correct !== null ? r.total : '',
+          r.correct !== null ? r.correct : '',
+          r.grade || '',
+          rate ? `${rate.pct}%` : ''
+        ].join('\t'));
+      });
+      lines.push('');
+      lines.push(['冊別', '自然回數', '答題數', '答對', '成績', '答對率'].join('\t'));
+      appData.science.forEach(r => {
+        const rate = calcRate(r.correct, r.total);
+        lines.push([
+          r.book, r.round,
+          r.correct !== null ? r.total : '',
+          r.correct !== null ? r.correct : '',
+          r.grade || '',
+          rate ? `${rate.pct}%` : ''
+        ].join('\t'));
+      });
+      return lines.join('\n');
+    }
+
+    function copyTableForSheets() {
+      const text = buildTSVData();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製表格！可直接到 Google Sheets 按 Ctrl+V 貼上');
+      } catch (err) {
+        showToast('複製失敗，請改用匯出 CSV');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function exportCSV() {
+      const tsv = buildTSVData();
+      const csvContent = '\uFEFF' + tsv.replace(/\t/g, ',');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '國中會考模擬試題分數統計表.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 CSV 檔案！');
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      refreshAll();
+      closeResetModal();
+      showToast('已重設為原始成績資料');
+    }
+
+    // ==========================================
+    // 10. INITIALIZATION
+    // ==========================================
+    function refreshAll() {
+      renderKPIs();
+      renderCharts();
+      renderDiagnostics();
+      renderTables();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
